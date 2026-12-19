@@ -2,7 +2,7 @@ package com.example.localsmartrestaurant.service.host;
 
 
 import com.example.localsmartrestaurant.dto.MessageRequest;
-import com.example.localsmartrestaurant.dto.RegistRequest;
+import com.example.localsmartrestaurant.dto.SignUpRequest;
 import org.springframework.messaging.simp.stomp.StompSession;
 
 public interface HostService {
@@ -13,6 +13,6 @@ public interface HostService {
     void handleMessage(MessageRequest message);
 
 
-
+    void signUp(SignUpRequest request);
 
 }

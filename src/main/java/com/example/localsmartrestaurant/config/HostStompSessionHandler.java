@@ -17,7 +17,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.socket.WebSocketHttpHeaders;
 import org.springframework.web.socket.messaging.WebSocketStompClient;
 
+import java.io.InputStream;
 import java.lang.reflect.Type;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.Properties;
 
 @Service
 @RequiredArgsConstructor
@@ -27,12 +32,10 @@ public class HostStompSessionHandler implements StompSessionHandler {
 
     final WebSocketStompClient stompClient;
 
-    @Value("${ws.base-url}")
-    String baseUrl;
-    @Value("${host-device-id}")
-    Long hostId;
-    @Value("${host-device-token}")
-    String token;
+
+    private String baseUrl;
+    private Long hostId;
+    private String token;
 
     @Override
     public void afterConnected(StompSession session,
@@ -74,18 +77,35 @@ public class HostStompSessionHandler implements StompSessionHandler {
     }
 
     public void connect() {
-        if (baseUrl != null && !baseUrl.isBlank() && token != null && !token.isBlank()) {
-            ObjectMapper objectMapper = new ObjectMapper();
-            objectMapper.registerModule(new JavaTimeModule());
-            stompClient.setMessageConverter(new MappingJackson2MessageConverter(objectMapper));
-            StompHeaders connectHeaders = new StompHeaders();
-            connectHeaders.add("Authorization", "Bearer " + token);
-            stompClient.connectAsync(
-                    baseUrl,
-                    new WebSocketHttpHeaders(),
-                    connectHeaders,
-                    this
-            );
+        Path settingFile = Paths.get(
+                System.getenv("APPDATA"),
+                "SmartRestaurant",
+                "application.properties"
+        );
+        if (Files.exists(settingFile)) {
+            try (InputStream reader = Files.newInputStream(settingFile)) {
+
+                Properties properties = new Properties();
+                properties.load(reader);
+                this.baseUrl = properties.getProperty("ws.base-url");
+                this.token = properties.getProperty("host-device-token");
+                this.hostId = Long.valueOf(
+                        properties.getProperty("host-device-id")
+                );
+                ObjectMapper objectMapper = new ObjectMapper();
+                objectMapper.registerModule(new JavaTimeModule());
+                stompClient.setMessageConverter(new MappingJackson2MessageConverter(objectMapper));
+                StompHeaders connectHeaders = new StompHeaders();
+                connectHeaders.add("Authorization", "Bearer " + token);
+                stompClient.connectAsync(
+                        baseUrl,
+                        new WebSocketHttpHeaders(),
+                        connectHeaders,
+                        this
+                );
+            } catch (Exception e) {
+                log.error("Cannot read application.properties", e);
+            }
         }
     }
 }

@@ -9,7 +9,7 @@ import lombok.Setter;
 @NoArgsConstructor
 @Getter
 @Setter
-public class RegistRequest {
+public class SignUpRequest {
     private String token;
     private Long hostId;
 
