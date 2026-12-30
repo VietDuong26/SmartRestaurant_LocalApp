@@ -61,7 +61,6 @@ public class HostServiceImplement implements HostService {
             String key = "spring.application.name=LocalSmartRestaurant\n" +
                     "server.port=9999\n"+
                     "server.address=localhost\n"+
-                    "spring.main.web-application-type=none\n" +
                     "ws.base-url=ws://localhost:8080/ws\n" +
                     "host-device-token=" + request.getToken() + "\n" +
                     "host-device-id=" + request.getHostId() + "\n" +
@@ -76,6 +75,7 @@ public class HostServiceImplement implements HostService {
     }
 
     private void getPrinters(MessageRequest message) {
+        log.info("{}response is sent", message.getId());
         session.send(destination + "/printers", new MessageRequest<>(message.getId(),
                 message.getCommand(),
                 printerService.getAllPrinterName()));
