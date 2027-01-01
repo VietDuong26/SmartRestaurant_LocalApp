@@ -11,6 +11,7 @@ public interface HostService {
 
 
     void setSession(StompSession session);
+    StompSession getSession();
 
     void handleMessage(MessageRequest message);
 

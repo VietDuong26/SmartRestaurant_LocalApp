@@ -42,6 +42,11 @@ public class HostServiceImplement implements HostService {
         this.session = session;
     }
 
+    @Override
+    public StompSession getSession() {
+        return this.session;
+    }
+
 
     @Override
     public void handleMessage(MessageRequest message) {

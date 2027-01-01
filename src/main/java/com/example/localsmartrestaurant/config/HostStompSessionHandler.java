@@ -60,7 +60,20 @@ public class HostStompSessionHandler implements StompSessionHandler {
     @Override
     public void handleTransportError(StompSession session, Throwable exception) {
         toastManager.showError("SmartRestaurant","Mất kết nối tới máy chủ.\nChờ trong giây lát");
-        Timer timer = new Timer(5000, e -> connect());
+
+        Timer timer = new Timer(5000, e -> {
+            StompSession currentSession = hostService.getSession();
+            if (hostService.getSession() != session) {
+                return;
+            }
+            if (currentSession != null) {
+                if (currentSession.isConnected()) {
+                    currentSession.disconnect();
+                }
+
+                hostService.setSession(null);
+            }
+            connect();});
         timer.setRepeats(false);
         timer.start();
     }
