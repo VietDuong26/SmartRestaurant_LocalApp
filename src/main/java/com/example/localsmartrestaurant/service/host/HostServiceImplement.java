@@ -60,7 +60,7 @@ public class HostServiceImplement implements HostService {
             String key = "spring.application.name=LocalSmartRestaurant\n" +
                     "server.port=9999\n"+
                     "server.address=127.0.0.1\n"+
-                    "ws.base-url=ws://localhost:8080/ws\n" +
+                    "ws.base-url=wss://api.smartrestaurant.tech/ws\n" +
                     "host-device-token=" + request.getToken() + "\n" +
                     "host-device-id=" + request.getHostId() + "\n" +
                     "app.destination=/host/${host-device-id}\n";
