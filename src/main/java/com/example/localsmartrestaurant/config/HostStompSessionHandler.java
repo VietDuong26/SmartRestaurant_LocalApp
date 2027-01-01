@@ -73,6 +73,7 @@ public class HostStompSessionHandler implements StompSessionHandler {
         if (message != null) {
             System.out.println("Error: " + message);
         }
+
         hostService.handleMessage((MessageRequest) payload);
     }
 

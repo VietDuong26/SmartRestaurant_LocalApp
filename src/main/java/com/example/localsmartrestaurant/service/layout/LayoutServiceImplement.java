@@ -19,7 +19,11 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 
 @Slf4j
 @Service
@@ -28,7 +32,12 @@ import java.time.LocalDateTime;
 public class LayoutServiceImplement implements LayoutService {
     ObjectMapper objectMapper;
 
-
+    DateTimeFormatter dateTimeFormatter =
+            DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm", Locale.forLanguageTag("vi-VN"));
+    DecimalFormat decimalFormatter = new DecimalFormat(
+            "#,##0.##",
+            DecimalFormatSymbols.getInstance(Locale.forLanguageTag("vi-VN"))
+    );
     @Override
     public byte[] generateLayout(PrintJobDto job) {
         return convertToByteLayout(generateHtmlLayout(job));
@@ -93,23 +102,24 @@ public class LayoutServiceImplement implements LayoutService {
 
     private String generateHtmlLayout(PrintJobDto job) {
         try {
+
             switch (job.getType()) {
                 case "KITCHEN_ORDER" -> {
                     KitchenContentData kitchenContentData =
                             objectMapper.readValue(job.getContentData(), KitchenContentData.class);
                     String layout = kitchenLayout
                             .replace("{{type}}", "PHIẾU MÓN")
-                            .replace("{{tableName+areaName}}", kitchenContentData.getTableName()
-                                    + "-" + kitchenContentData.getAreaName())
-                            .replace("{{userName}}", "" + kitchenContentData.getUserName())
-                            .replace("{{createdAt}}", kitchenContentData.getCreatedAt().toString())
+                            .replace("{{tableName+areaName}}", capitalizeWord(kitchenContentData.getTableName())
+                                    + "-" + capitalizeWord(kitchenContentData.getAreaName()))
+                            .replace("{{userName}}", "" + capitalizeWord(kitchenContentData.getUserName()))
+                            .replace("{{createdAt}}", dateTimeFormatter.format(kitchenContentData.getCreatedAt()))
                             .replace("{{totalItems}}", kitchenContentData.getTotalItems().toString());
                     String itemList = "";
                     for (OrderItemDto item : kitchenContentData.getItems()) {
                         itemList += "            <tr>\n" +
                                 "                <td>\n" +
-                                "                    <div style=\"font-weight:bold;\">" + item.getProductName() + "</div>\n";
-                        if (item.getNote() != null) {
+                                "                    <div style=\"font-weight:bold;\">" + capitalizeWord(item.getProductName()) + "</div>\n";
+                        if (!item.getNote().equals("null")) {
                             itemList += "<div style=\"font-style:italic\">" + item.getNote() + "</div>\n";
                         }
                         itemList += "                </td>\n" +
@@ -125,16 +135,16 @@ public class LayoutServiceImplement implements LayoutService {
                             objectMapper.readValue(job.getContentData(), KitchenContentData.class);
                     String layout = kitchenLayout
                             .replace("{{type}}", "XÓA MÓN")
-                            .replace("{{tableName+areaName}}", kitchenContentData.getTableName()
-                                    + "-" + kitchenContentData.getAreaName())
-                            .replace("{{userName}}", "" + kitchenContentData.getUserName())
-                            .replace("{{createdAt}}", kitchenContentData.getCreatedAt().toString())
+                            .replace("{{tableName+areaName}}", capitalizeWord(kitchenContentData.getTableName())
+                                    + "-" + capitalizeWord(kitchenContentData.getAreaName()))
+                            .replace("{{userName}}", "" + capitalizeWord(kitchenContentData.getUserName()))
+                            .replace("{{createdAt}}", dateTimeFormatter.format(kitchenContentData.getCreatedAt()))
                             .replace("{{totalItems}}", kitchenContentData.getTotalItems().toString());
                     String itemList = "";
                     for (OrderItemDto item : kitchenContentData.getItems()) {
                         itemList += "            <tr>\n" +
                                 "                <td>\n" +
-                                "                    <div style=\"font-weight:bold;text-decoration: line-through;\">" + item.getProductName() + "</div>\n";
+                                "                    <div style=\"font-weight:bold;text-decoration: line-through;\">" + capitalizeWord(item.getProductName()) + "</div>\n";
                         itemList += "                </td>\n" +
                                 "\n" +
                                 "                <td style=\"text-align:right;vertical-align:bottom;\">" + item.getQuantity() + "</td>\n" +
@@ -150,12 +160,12 @@ public class LayoutServiceImplement implements LayoutService {
                             .replace("{{shopName}}", receiptContentData.getShopName())
                             .replace("{{orderId}}", receiptContentData.getOrderId().toString())
                             .replace("{{type}}", "Hóa đơn thanh toán")
-                            .replace("{{tableName+areaName}}", receiptContentData.getTableName()
-                                    + "-" + receiptContentData.getAreaName())
-                            .replace("{{createdAt}}", receiptContentData.getCreatedAt().toString())
-                            .replace("{{printedAt}}", LocalDateTime.now().toString())
+                            .replace("{{tableName+areaName}}", capitalizeWord(receiptContentData.getTableName())
+                                    + "-" + capitalizeWord(receiptContentData.getAreaName()))
+                            .replace("{{createdAt}}", dateTimeFormatter.format(receiptContentData.getCreatedAt()))
+                            .replace("{{printedAt}}", dateTimeFormatter.format(LocalDateTime.now()))
                             .replace("{{totalItems}}", receiptContentData.getTotalItems().toString())
-                            .replace("{{totalPrice}}", receiptContentData.getTotalAmount().toString())
+                            .replace("{{totalPrice}}", decimalFormatter.format(receiptContentData.getTotalAmount()))
                             .replace("{{shopAddress}}", receiptContentData.getShopAddress())
                             .replace("{{shopPhoneNumber}}", receiptContentData.getPhoneNumber())
                             .replace("{{paymentMethod}}", receiptContentData.getPaymentMethod());
@@ -166,7 +176,7 @@ public class LayoutServiceImplement implements LayoutService {
                         itemList.append("            <tr>\n")
                                 .append("                <td>\n")
                                 .append("                    <div style=\"font-weight:bold;\">")
-                                .append(item.getProductName())
+                                .append(capitalizeWord(item.getProductName()))
                                 .append("</div>\n");
 
                         if (item.getNote() != null && !item.getNote().isBlank()) {
@@ -176,14 +186,14 @@ public class LayoutServiceImplement implements LayoutService {
                         }
 
                         itemList.append("                    <div>")
-                                .append(item.getPrice())
+                                .append(decimalFormatter.format(item.getPrice()))
                                 .append("</div>\n")
                                 .append("                </td>\n")
                                 .append("                <td style=\"text-align:center;vertical-align:bottom;\">")
                                 .append(item.getQuantity())
                                 .append("</td>\n")
                                 .append("                <td style=\"text-align:right;vertical-align:bottom;\">")
-                                .append(item.getTotalPrice())
+                                .append(decimalFormatter.format(item.getTotalPrice()))
                                 .append("</td>\n")
                                 .append("            </tr>\n");
                     }
@@ -197,12 +207,12 @@ public class LayoutServiceImplement implements LayoutService {
                             .replace("{{shopName}}", receiptContentData.getShopName())
                             .replace("{{orderId}}", receiptContentData.getOrderId().toString())
                             .replace("{{type}}", "Hóa đơn tạm tính")
-                            .replace("{{tableName+areaName}}", receiptContentData.getTableName()
-                                    + "-" + receiptContentData.getAreaName())
-                            .replace("{{createdAt}}", receiptContentData.getCreatedAt().toString())
-                            .replace("{{printedAt}}", LocalDateTime.now().toString())
+                            .replace("{{tableName+areaName}}", capitalizeWord(receiptContentData.getTableName())
+                                    + "-" + capitalizeWord(receiptContentData.getAreaName()))
+                            .replace("{{createdAt}}", dateTimeFormatter.format(receiptContentData.getCreatedAt()))
+                            .replace("{{printedAt}}", dateTimeFormatter.format(LocalDateTime.now()))
                             .replace("{{totalItems}}", receiptContentData.getTotalItems().toString())
-                            .replace("{{totalPrice}}", receiptContentData.getTotalAmount().toString())
+                            .replace("{{totalPrice}}", decimalFormatter.format(receiptContentData.getTotalAmount()))
                             .replace("{{shopAddress}}", receiptContentData.getShopAddress())
                             .replace("{{shopPhoneNumber}}", receiptContentData.getPhoneNumber())
                             .replace("{{paymentMethod}}", "Chưa thanh toán");
@@ -213,7 +223,7 @@ public class LayoutServiceImplement implements LayoutService {
                         itemList.append("            <tr>\n")
                                 .append("                <td>\n")
                                 .append("                    <div style=\"font-weight:bold;\">")
-                                .append(item.getProductName())
+                                .append(capitalizeWord(item.getProductName()))
                                 .append("</div>\n");
 
                         if (item.getNote() != null && !item.getNote().isBlank()) {
@@ -223,14 +233,14 @@ public class LayoutServiceImplement implements LayoutService {
                         }
 
                         itemList.append("                    <div>")
-                                .append(item.getPrice())
+                                .append(decimalFormatter.format(item.getPrice()))
                                 .append("</div>\n")
                                 .append("                </td>\n")
                                 .append("                <td style=\"text-align:center;vertical-align:bottom;\">")
                                 .append(item.getQuantity())
                                 .append("</td>\n")
                                 .append("                <td style=\"text-align:right;vertical-align:bottom;\">")
-                                .append(item.getTotalPrice())
+                                .append(decimalFormatter.format(item.getTotalPrice()))
                                 .append("</td>\n")
                                 .append("            </tr>\n");
                     }
@@ -243,6 +253,8 @@ public class LayoutServiceImplement implements LayoutService {
         }
         return null;
     }
-
+    private String capitalizeWord(String name){
+        return name.substring(0,1).toUpperCase(Locale.ROOT)+name.substring(1);
+    }
 
 }

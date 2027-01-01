@@ -22,6 +22,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Arrays;
+import java.util.List;
 
 
 @Slf4j
@@ -47,8 +48,6 @@ public class HostServiceImplement implements HostService {
     @Override
     public void handleMessage(MessageRequest message) {
         switch (message.getCommand()) {
-            case GET_PRINTERS -> getPrinters(message);
-
             case PRINT -> print(message);
 
             case TEST_PRINT -> testPrint(message);
@@ -60,7 +59,7 @@ public class HostServiceImplement implements HostService {
         try {
             String key = "spring.application.name=LocalSmartRestaurant\n" +
                     "server.port=9999\n"+
-                    "server.address=localhost\n"+
+                    "server.address=127.0.0.1\n"+
                     "ws.base-url=ws://localhost:8080/ws\n" +
                     "host-device-token=" + request.getToken() + "\n" +
                     "host-device-id=" + request.getHostId() + "\n" +
@@ -74,11 +73,9 @@ public class HostServiceImplement implements HostService {
         }
     }
 
-    private void getPrinters(MessageRequest message) {
-        log.info("{}response is sent", message.getId());
-        session.send(destination + "/printers", new MessageRequest<>(message.getId(),
-                message.getCommand(),
-                printerService.getAllPrinterName()));
+    @Override
+    public List<String> getAllSystemName() {
+        return printerService.getAllPrinterName();
     }
 
     private void print(MessageRequest<PrintJobDto> message) {
