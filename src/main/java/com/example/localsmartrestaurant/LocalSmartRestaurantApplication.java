@@ -14,7 +14,7 @@ import java.util.concurrent.CountDownLatch;
 
 public class LocalSmartRestaurantApplication {
 
-    public static void main(String[] args) throws InterruptedException {
+    public static void main(String[] args){
         Path file = Paths.get(System.getenv("APPDATA"),
                 "SmartRestaurant",
                 "application.properties");
@@ -24,8 +24,7 @@ public class LocalSmartRestaurantApplication {
             System.setProperty("spring.config.location", "classpath:/application.properties");
         }
         SpringApplication.run(LocalSmartRestaurantApplication.class, args);
-        CountDownLatch latch = new CountDownLatch(1);
-        latch.await();
+
     }
 
 }

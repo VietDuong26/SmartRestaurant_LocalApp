@@ -34,8 +34,6 @@ public class HostServiceImplement implements HostService {
     final PrinterService printerService;
 
     final ObjectMapper objectMapper;
-    @Value("${app.destination}")
-    String destination;
 
     StompSession session;
 
