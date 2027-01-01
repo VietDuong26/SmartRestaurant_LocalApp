@@ -1,5 +1,6 @@
 package com.example.localsmartrestaurant.config;
 
+import com.example.localsmartrestaurant.common.ToastNotificationManager;
 import com.example.localsmartrestaurant.dto.MessageRequest;
 import com.example.localsmartrestaurant.service.host.HostService;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -17,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.socket.WebSocketHttpHeaders;
 import org.springframework.web.socket.messaging.WebSocketStompClient;
 
+import javax.swing.*;
 import java.io.InputStream;
 import java.lang.reflect.Type;
 import java.nio.file.Files;
@@ -31,7 +33,7 @@ public class HostStompSessionHandler implements StompSessionHandler {
     private final HostService hostService;
 
     final WebSocketStompClient stompClient;
-
+    private final ToastNotificationManager toastManager;
 
     private String baseUrl;
     private Long hostId;
@@ -41,9 +43,10 @@ public class HostStompSessionHandler implements StompSessionHandler {
     public void afterConnected(StompSession session,
                                StompHeaders connectedHeaders) {
         //tự động connect tới ws, cái này để đăng ký lắng nghe destination
-        log.info("Connected to server");
+        toastManager.showInfo("SmartRestaurant","Đã kết nối thành công");
         session.subscribe("/host/" + hostId, this);
         hostService.setSession(session);
+
     }
 
     @Override
@@ -52,13 +55,14 @@ public class HostStompSessionHandler implements StompSessionHandler {
                                 StompHeaders headers,
                                 byte[] payload,
                                 Throwable exception) {
-        log.error("Exception", exception);
     }
 
     @Override
     public void handleTransportError(StompSession session, Throwable exception) {
-        log.error("Exception", exception);
-        connect();
+        toastManager.showError("SmartRestaurant","Mất kết nối tới máy chủ.\nChờ trong giây lát");
+        new Timer(5000, e -> {
+            connect();
+        }).start();
     }
 
 
