@@ -9,6 +9,8 @@ import lombok.experimental.FieldDefaults;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @CrossOrigin(origins={"https://app.smartrestaurant.tech","http://localhost:5174"})
 @RestController
 @RequestMapping("/host-device")
@@ -24,5 +26,10 @@ public class HostDeviceController {
         service.signUp(request);
         handler.connect();
         return ResponseEntity.status(200).body("Thành công");
+    }
+    @GetMapping("/printers")
+    ResponseEntity<List<String>> getPrinters(
+    ){
+        return ResponseEntity.status(200).body(service.getAllSystemName());
     }
 }
